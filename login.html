@@ -1,0 +1,224 @@
+{{define "login.html"}}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Energía Inteligente - Acceso</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        .login-root { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #020b18; font-family: system-ui, sans-serif; position: relative; overflow: hidden; color: white; }
+        .login-bg { position: absolute; inset: 0; z-index: 0; }
+        .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.3; }
+        .orb-1 { width: 400px; height: 400px; background: #059669; top: -10%; left: -10%; }
+        .orb-2 { width: 300px; height: 300px; background: #0d4f6c; bottom: -5%; right: -5%; }
+        .grid-overlay { position: absolute; inset: 0; background-image: linear-gradient(rgba(16,185,129,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(16,185,129,0.05) 1px, transparent 1px); background-size: 30px 30px; }
+        .login-card { z-index: 1; display: flex; width: 850px; background: rgba(255,255,255,0.01); border: 1px solid rgba(255,255,255,0.1); border-radius: 24px; overflow: hidden; backdrop-filter: blur(10px); }
+        .brand-panel { flex: 0 0 35%; background: linear-gradient(135deg, #064e3b, #022c22); padding: 3rem; display: flex; align-items: center; justify-content: center; text-align: center; }
+        .brand-icon-wrap { width: 50px; height: 50px; background: #10b981; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; box-shadow: 0 0 20px rgba(16,185,129,0.4); }
+        .form-panel { flex: 1; padding: 2.5rem 3rem; display: flex; align-items: center; justify-content: center; }
+        .form-inner { width: 100%; max-width: 320px; }
+        .field { margin-bottom: 1.2rem; }
+        .field-label { color: #10b981; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; display: flex; align-items: center; gap: 6px; margin-bottom: 0.4rem; }
+        .field-input { width: 100%; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 0.8rem 1rem; color: white; font-size: 0.9rem; transition: all 0.2s; }
+        .field-input:focus { border-color: #10b981; background: rgba(16,185,129,0.05); outline: none; box-shadow: 0 0 0 4px rgba(16,185,129,0.1); }
+        .submit-btn { width: 100%; padding: 0.9rem; background: #10b981; border: none; border-radius: 10px; color: white; font-weight: 600; cursor: pointer; transition: all 0.3s; margin-top: 1rem; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 1rem; }
+        .submit-btn:hover { background: #059669; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(16,185,129,0.3); }
+        .error-box { background: rgba(239,68,68,0.1); border-left: 3px solid #ef4444; color: #fca5a5; padding: 0.75rem; border-radius: 6px; font-size: 0.8rem; margin-bottom: 1.2rem; }
+        .success-box { background: rgba(16,185,129,0.1); border-left: 3px solid #10b981; color: #a7f3d0; padding: 0.75rem; border-radius: 6px; font-size: 0.8rem; margin-bottom: 1.2rem; }
+        .text-link-small { background: none; border: none; color: #10b981; font-size: 0.7rem; cursor: pointer; text-decoration: none; }
+        .text-link-small:hover { text-decoration: underline; }
+        .back-btn { color: rgba(255,255,255,0.4); text-decoration: none; font-size: 0.8rem; display: flex; align-items: center; gap: 4px; margin-bottom: 1.5rem; }
+        .back-btn:hover { color: white; }
+        .form-footer { text-align: center; margin-top: 1.25rem; font-size: .85rem; color: rgba(255,255,255,.4); }
+        .footer-link { color: #10b981; font-weight: 600; text-decoration: none; }
+        .footer-link:hover { color: #6ee7b7; text-decoration: underline; }
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+<div class="login-root">
+    <div class="login-bg">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
+    <div class="login-card">
+        <div class="brand-panel">
+            <div>
+                <div class="brand-icon-wrap"><i data-lucide="zap" style="color:white;"></i></div>
+                <h2 style="color:white;font-size:1.5rem;margin-bottom:0.5rem;line-height:1.2;">Energía<br>Inteligente</h2>
+                <p style="color:#a7f3d0;font-size:0.8rem;opacity:0.6;">Gestión de próxima generación</p>
+            </div>
+        </div>
+
+        <div class="form-panel">
+            <div class="form-inner">
+
+                {{if eq .View "forgot"}}
+                <div class="fade-in">
+                    <a href="/" class="back-btn"><i data-lucide="chevron-left" style="width:16px;height:16px;"></i> Volver</a>
+                    <h1 style="font-size:1.75rem;font-weight:700;margin-bottom:0.5rem;">Recuperar</h1>
+                    <p style="color:rgba(255,255,255,0.4);font-size:0.85rem;margin-bottom:2rem;">Te enviaremos un código de 6 dígitos a tu correo</p>
+                    {{if .Error}}<div class="error-box">{{.Error}}</div>{{end}}
+                    <form action="/auth/request-reset" method="POST">
+                        <div class="field">
+                            <label class="field-label">Tu email registrado</label>
+                            <input type="email" name="email" required class="field-input" placeholder="tu@email.com">
+                        </div>
+                        <button type="submit" class="submit-btn">Enviar Código</button>
+                    </form>
+                </div>
+
+                {{else if eq .View "verify"}}
+                <div class="fade-in">
+                    <div style="width:48px;height:48px;background:rgba(16,185,129,0.1);border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:1.5rem;">
+                        <i data-lucide="shield-check" style="color:#10b981;width:24px;height:24px;"></i>
+                    </div>
+                    <h1 style="font-size:1.75rem;font-weight:700;margin-bottom:0.5rem;">Verificar</h1>
+                    <p style="color:rgba(255,255,255,0.4);font-size:0.85rem;margin-bottom:2rem;">Ingresa el código de 6 dígitos enviado a tu correo.</p>
+                    {{if .Error}}<div class="error-box">{{.Error}}</div>{{end}}
+                    <form action="/auth/verify" method="POST">
+                        <input type="hidden" name="email" value="{{.Email}}">
+                        <div class="field">
+                            <label class="field-label"><i data-lucide="hash" style="width:12px;height:12px;"></i> Código de 6 dígitos</label>
+                            <input type="text" name="otpCode" maxlength="6" required class="field-input" style="text-align:center;font-size:1.5rem;letter-spacing:0.5em;font-weight:bold;" placeholder="000000">
+                        </div>
+                        <button type="submit" class="submit-btn">Verificar</button>
+                    </form>
+                    <div style="text-align:center;margin-top:1rem;">
+                        <a href="/auth/request-reset" class="text-link-small">¿No recibiste el código? Solicitar otro</a>
+                    </div>
+                </div>
+
+                {{else if eq .View "new_password"}}
+                <div class="fade-in">
+                    <div style="width:48px;height:48px;background:rgba(16,185,129,0.1);border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:1.5rem;">
+                        <i data-lucide="key-round" style="color:#10b981;width:24px;height:24px;"></i>
+                    </div>
+                    <h1 style="font-size:1.75rem;font-weight:700;margin-bottom:0.5rem;">Nueva contraseña</h1>
+                    <p style="color:rgba(255,255,255,0.4);font-size:0.85rem;margin-bottom:2rem;">
+                        Elige una contraseña segura para <span style="color:#10b981;">{{.Email}}</span>
+                    </p>
+                    {{if .Error}}<div class="error-box">{{.Error}}</div>{{end}}
+                    <form action="/auth/update-password" method="POST">
+                        <input type="hidden" name="email" value="{{.Email}}">
+                        <div class="field">
+                            <label class="field-label"><i data-lucide="lock" style="width:12px;height:12px;"></i> Nueva contraseña</label>
+                            <div style="position:relative;">
+                                <input type="password" id="newPass" name="newPassword" required minlength="6" class="field-input" placeholder="Mínimo 6 caracteres" style="padding-right:2.5rem;">
+                                <button type="button" onclick="toggleNewPass()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:rgba(255,255,255,0.3);cursor:pointer;">
+                                    <i id="eyeNew" data-lucide="eye" style="width:16px;height:16px;"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label class="field-label"><i data-lucide="lock-keyhole" style="width:12px;height:12px;"></i> Confirmar contraseña</label>
+                            <div style="position:relative;">
+                                <input type="password" id="confirmPass" name="confirmPassword" required minlength="6" class="field-input" placeholder="Repite la contraseña" style="padding-right:2.5rem;">
+                                <button type="button" onclick="toggleConfirmPass()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:rgba(255,255,255,0.3);cursor:pointer;">
+                                    <i id="eyeConfirm" data-lucide="eye" style="width:16px;height:16px;"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="matchMsg" style="font-size:0.75rem;margin-bottom:0.75rem;display:none;padding:0.4rem 0.6rem;border-radius:6px;"></div>
+                        <button type="submit" class="submit-btn">
+                            Guardar contraseña <i data-lucide="check" style="width:18px;height:18px;"></i>
+                        </button>
+                    </form>
+                </div>
+
+                {{else}}
+                <div class="fade-in">
+                    {{if .Error}}<div class="error-box">{{.Error}}</div>{{end}}
+                    {{if .Success}}<div class="success-box">{{.Success}}</div>{{end}}
+                    <div style="margin-bottom:2rem;">
+                        <h1 style="font-size:1.75rem;font-weight:700;margin:0 0 0.5rem 0;">Bienvenido</h1>
+                        <p style="color:rgba(255,255,255,0.4);font-size:0.85rem;margin:0;">Ingresa para continuar</p>
+                    </div>
+                    <form action="/" method="POST">
+                        <div class="field">
+                            <label class="field-label"><i data-lucide="mail" style="width:12px;height:12px;"></i> Email</label>
+                            <input type="email" name="email" required class="field-input" placeholder="correo@ejemplo.com">
+                        </div>
+                        <div class="field">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;">
+                                <label class="field-label" style="margin:0;"><i data-lucide="lock" style="width:12px;height:12px;"></i> Contraseña</label>
+                                <a href="/auth/request-reset" class="text-link-small">¿Olvidaste la clave?</a>
+                            </div>
+                            <div style="position:relative;">
+                                <input type="password" id="passwordInput" name="password" required class="field-input" placeholder="••••••••">
+                                <button type="button" onclick="togglePassword()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:rgba(255,255,255,0.3);cursor:pointer;">
+                                    <i id="eyeIcon" data-lucide="eye" style="width:16px;height:16px;"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <button type="submit" class="submit-btn">
+                            Entrar <i data-lucide="arrow-right" style="width:18px;height:18px;"></i>
+                        </button>
+                    </form>
+                    <p class="form-footer">
+                        ¿No tienes cuenta? <a href="/auth/register" class="footer-link">Regístrate</a>
+                    </p>
+                </div>
+                {{end}}
+
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    lucide.createIcons();
+
+    function togglePassword() {
+        const input = document.getElementById('passwordInput');
+        const icon = document.getElementById('eyeIcon');
+        input.type = input.type === 'password' ? 'text' : 'password';
+        icon.setAttribute('data-lucide', input.type === 'password' ? 'eye' : 'eye-off');
+        lucide.createIcons();
+    }
+
+    function toggleNewPass() {
+        const input = document.getElementById('newPass');
+        const icon = document.getElementById('eyeNew');
+        if (!input) return;
+        input.type = input.type === 'password' ? 'text' : 'password';
+        icon.setAttribute('data-lucide', input.type === 'password' ? 'eye' : 'eye-off');
+        lucide.createIcons();
+    }
+
+    function toggleConfirmPass() {
+        const input = document.getElementById('confirmPass');
+        const icon = document.getElementById('eyeConfirm');
+        if (!input) return;
+        input.type = input.type === 'password' ? 'text' : 'password';
+        icon.setAttribute('data-lucide', input.type === 'password' ? 'eye' : 'eye-off');
+        lucide.createIcons();
+    }
+
+    // Validación en tiempo real
+    const newPassInput = document.getElementById('newPass');
+    const confirmPassInput = document.getElementById('confirmPass');
+    const matchMsg = document.getElementById('matchMsg');
+
+    if (confirmPassInput && newPassInput && matchMsg) {
+        confirmPassInput.addEventListener('input', function() {
+            matchMsg.style.display = 'block';
+            if (newPassInput.value === confirmPassInput.value && confirmPassInput.value !== '') {
+                matchMsg.textContent = '✅ Las contraseñas coinciden';
+                matchMsg.style.color = '#10b981';
+                matchMsg.style.background = 'rgba(16,185,129,0.1)';
+            } else {
+                matchMsg.textContent = '❌ Las contraseñas no coinciden';
+                matchMsg.style.color = '#ef4444';
+                matchMsg.style.background = 'rgba(239,68,68,0.1)';
+            }
+        });
+    }
+</script>
+</body>
+</html>
+{{end}}

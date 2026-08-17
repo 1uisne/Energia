@@ -1,0 +1,373 @@
+{{define "dashboard.html"}}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Energía Inteligente - Dashboard</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: #f8fafc; font-family: 'Segoe UI', system-ui, sans-serif; color: #1e293b; }
+
+        /* ── Header ── */
+        .header { background: white; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 100; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+        .header-inner { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; height: 64px; display: flex; align-items: center; justify-content: space-between; }
+        .logo { display: flex; align-items: center; gap: .75rem; }
+        .logo-icon { width: 40px; height: 40px; background: #10b981; border-radius: 10px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 12px rgba(16,185,129,.3); }
+        .logo-title { font-size: 1.1rem; font-weight: 700; color: #0f172a; }
+        .logo-sub { font-size: .75rem; color: #64748b; }
+        .header-right { display: flex; align-items: center; gap: .5rem; }
+        .icon-btn { width: 38px; height: 38px; border-radius: 8px; border: none; background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #64748b; transition: background .15s, color .15s; position: relative; }
+        .icon-btn:hover { background: #f1f5f9; color: #0f172a; }
+        .notif-dot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; background: #ef4444; border-radius: 50%; border: 2px solid white; }
+        .user-chip { display: flex; align-items: center; gap: .5rem; padding: .4rem .75rem; border-radius: 8px; border: 1px solid #e2e8f0; cursor: default; background: white; }
+        .user-avatar { width: 28px; height: 28px; background: #10b981; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: .75rem; font-weight: 700; }
+        .user-name { font-size: .85rem; font-weight: 600; color: #0f172a; }
+        .user-role { font-size: .7rem; color: #64748b; }
+        .role-badge { font-size: .65rem; font-weight: 700; padding: .2rem .5rem; border-radius: 999px; text-transform: uppercase; letter-spacing: .04em; }
+        .role-badge.admin { background: #fef3c7; color: #92400e; }
+        .role-badge.employee { background: #dbeafe; color: #1e40af; }
+        .logout-btn { display: flex; align-items: center; gap: .4rem; padding: .4rem .85rem; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; color: #dc2626; font-size: .82rem; font-weight: 600; cursor: pointer; text-decoration: none; transition: background .15s; }
+        .logout-btn:hover { background: #fee2e2; }
+
+        /* ── Main ── */
+        .main { max-width: 1280px; margin: 0 auto; padding: 2rem 1.5rem; }
+        .page-title { font-size: 1.5rem; font-weight: 700; color: #0f172a; margin-bottom: .25rem; }
+        .page-sub { font-size: .875rem; color: #64748b; margin-bottom: 2rem; }
+
+        /* ── Metrics Grid ── */
+        .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap: 1.25rem; margin-bottom: 2rem; }
+        .metric-card { background: white; border-radius: 14px; border: 1px solid #e2e8f0; padding: 1.5rem; transition: box-shadow .2s; }
+        .metric-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,.08); }
+        .metric-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: .75rem; }
+        .metric-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+        .metric-label { font-size: .8rem; font-weight: 500; color: #64748b; margin-bottom: .25rem; }
+        .metric-value { font-size: 1.75rem; font-weight: 800; color: #0f172a; line-height: 1; }
+        .metric-unit { font-size: .9rem; color: #94a3b8; margin-left: .2rem; }
+        .metric-trend { margin-top: .5rem; font-size: .8rem; font-weight: 600; }
+        .trend-up { color: #10b981; }
+        .trend-down { color: #ef4444; }
+
+        /* ── Mid Grid ── */
+        .mid-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 1.25rem; margin-bottom: 2rem; }
+        @media (max-width: 900px) { .mid-grid { grid-template-columns: 1fr; } }
+
+        /* ── Card base ── */
+        .card { background: white; border-radius: 14px; border: 1px solid #e2e8f0; padding: 1.5rem; }
+        .card-title { font-size: 1rem; font-weight: 700; color: #0f172a; margin-bottom: .25rem; }
+        .card-sub { font-size: .78rem; color: #94a3b8; margin-bottom: 1.25rem; }
+
+        /* ── Chart ── */
+        .chart-wrap { position: relative; height: 200px; display: flex; align-items: flex-end; gap: 4px; padding-top: 1rem; }
+        .bar-group { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; }
+        .bar { width: 100%; background: linear-gradient(to top, #3b82f6, #60a5fa); border-radius: 5px 5px 0 0; transition: opacity .2s; cursor: pointer; }
+        .bar:hover { opacity: .8; }
+        .bar-label { font-size: .62rem; color: #94a3b8; white-space: nowrap; }
+        .chart-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid #f1f5f9; text-align: center; }
+        .stat-label { font-size: .72rem; color: #94a3b8; margin-bottom: .2rem; }
+        .stat-value { font-size: 1.1rem; font-weight: 700; color: #0f172a; }
+
+        /* ── Solar Panels ── */
+        .panel-item { border: 1px solid #e2e8f0; border-radius: 10px; padding: 1rem; margin-bottom: .75rem; transition: border-color .2s; }
+        .panel-item:hover { border-color: #cbd5e1; }
+        .panel-item:last-child { margin-bottom: 0; }
+        .panel-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: .75rem; }
+        .panel-name { font-size: .85rem; font-weight: 600; color: #0f172a; margin-bottom: .3rem; }
+        .status-badge { font-size: .65rem; font-weight: 700; padding: .2rem .55rem; border-radius: 999px; text-transform: uppercase; letter-spacing: .04em; }
+        .status-active { background: #dcfce7; color: #166534; }
+        .status-warning { background: #fef9c3; color: #854d0e; }
+        .status-inactive { background: #f1f5f9; color: #64748b; }
+        .panel-output { font-size: 1.4rem; font-weight: 800; color: #0f172a; text-align: right; line-height: 1; }
+        .panel-output-label { font-size: .65rem; color: #94a3b8; text-align: right; }
+        .efficiency-bar { height: 6px; background: #f1f5f9; border-radius: 999px; overflow: hidden; margin-top: .25rem; }
+        .efficiency-fill { height: 100%; border-radius: 999px; transition: width .5s; }
+        .eff-high { background: #10b981; }
+        .eff-mid { background: #f59e0b; }
+        .eff-low { background: #ef4444; }
+        .panel-footer { display: flex; align-items: center; justify-content: space-between; margin-top: .5rem; }
+        .eff-text { font-size: .75rem; color: #64748b; }
+        .panel-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid #f1f5f9; text-align: center; }
+
+        /* ── Alerts ── */
+        .alert-item { border-radius: 10px; padding: 1rem; margin-bottom: .75rem; display: flex; gap: .75rem; }
+        .alert-item:last-child { margin-bottom: 0; }
+        .alert-critical { background: #fef2f2; border: 1px solid #fecaca; }
+        .alert-warning { background: #fffbeb; border: 1px solid #fde68a; }
+        .alert-info { background: #eff6ff; border: 1px solid #bfdbfe; }
+        .alert-icon-wrap { flex-shrink: 0; margin-top: 2px; }
+        .alert-title { font-size: .875rem; font-weight: 700; color: #0f172a; margin-bottom: .2rem; }
+        .alert-desc { font-size: .78rem; color: #475569; margin-bottom: .4rem; }
+        .alert-meta { display: flex; gap: 1rem; font-size: .7rem; color: #94a3b8; }
+        .alert-tag { font-size: .62rem; font-weight: 700; padding: .15rem .45rem; border-radius: 999px; margin-left: .5rem; }
+        .tag-critical { background: #fee2e2; color: #991b1b; }
+        .tag-warning { background: #fef3c7; color: #92400e; }
+        .tag-info { background: #dbeafe; color: #1e40af; }
+        .alert-summary { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid #f1f5f9; text-align: center; }
+
+        /* ── Employee notice ── */
+        .employee-notice { background: linear-gradient(135deg, #eff6ff, #dbeafe); border: 1px solid #bfdbfe; border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 2rem; display: flex; align-items: center; gap: .75rem; }
+        .notice-text { font-size: .85rem; color: #1e40af; font-weight: 500; }
+
+        .section-mb { margin-bottom: 2rem; }
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══════════════════════════════════════════════════════════════ -->
+<header class="header">
+    <div class="header-inner">
+        <div class="logo">
+            <div class="logo-icon"><i data-lucide="zap" style="color:white;width:22px;height:22px;"></i></div>
+            <div>
+                <div class="logo-title">Smart Building Dashboard</div>
+                <div class="logo-sub">Sistema de Gestión Energética</div>
+            </div>
+        </div>
+
+        <div class="header-right">
+            {{if .CanAlerts}}
+            <button class="icon-btn" title="Notificaciones">
+                <i data-lucide="bell" style="width:18px;height:18px;"></i>
+                <span class="notif-dot"></span>
+            </button>
+            {{end}}
+            {{if .CanMetrics}}
+            <button class="icon-btn" title="Configuración">
+                <i data-lucide="settings" style="width:18px;height:18px;"></i>
+            </button>
+            {{end}}
+
+            <div class="user-chip">
+                <div class="user-avatar">{{slice .User.FullName 0 1}}</div>
+                <div>
+                    <div class="user-name">{{.User.FullName}}</div>
+                    <div class="user-role">
+                        <span class="role-badge {{.User.RoleID}}">{{.User.Role.Name}}</span>
+                    </div>
+                </div>
+            </div>
+
+            <a href="/auth/logout" class="logout-btn">
+                <i data-lucide="log-out" style="width:15px;height:15px;"></i> Salir
+            </a>
+        </div>
+    </div>
+</header>
+
+<!-- ═══ MAIN ══════════════════════════════════════════════════════════════════ -->
+<main class="main fade-in">
+
+    <p class="page-title">
+        {{if .CanMetrics}}Visualización de Consumo Energético{{else}}Panel de Monitoreo{{end}}
+    </p>
+    <p class="page-sub">
+        {{if .CanMetrics}}
+            Monitoreo en tiempo real del sistema de gestión energética
+        {{else}}
+            Bienvenido, {{.User.FullName}}. Tienes acceso a los módulos de tu rol.
+        {{end}}
+    </p>
+
+    <!-- Aviso para empleados -->
+    {{if not .CanMetrics}}
+    <div class="employee-notice">
+        <i data-lucide="info" style="color:#3b82f6;width:20px;height:20px;flex-shrink:0;"></i>
+        <span class="notice-text">Estás viendo el panel de <strong>Empleado</strong>. Tienes acceso a Estado de Paneles Solares y Alertas de Mantenimiento.</span>
+    </div>
+    {{end}}
+
+    <!-- ── MÉTRICAS (solo admin) ───────────────────────────────────────────── -->
+    {{if .CanMetrics}}
+    <div class="metrics-grid section-mb">
+        <div class="metric-card">
+            <div class="metric-header">
+                <div>
+                    <div class="metric-label">Consumo Actual</div>
+                    <div><span class="metric-value">{{.Metrics.CurrentConsumption}}</span><span class="metric-unit">kWh</span></div>
+                </div>
+                <div class="metric-icon" style="background:#eff6ff;"><i data-lucide="zap" style="color:#3b82f6;width:22px;height:22px;"></i></div>
+            </div>
+            <div class="metric-trend trend-down">↓ 8.2% vs. ayer</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-header">
+                <div>
+                    <div class="metric-label">Consumo Diario</div>
+                    <div><span class="metric-value">4,820</span><span class="metric-unit">kWh</span></div>
+                </div>
+                <div class="metric-icon" style="background:#f0fdf4;"><i data-lucide="trending-down" style="color:#10b981;width:22px;height:22px;"></i></div>
+            </div>
+            <div class="metric-trend trend-up">↑ 12.5% vs. ayer</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-header">
+                <div>
+                    <div class="metric-label">Ahorro Mensual</div>
+                    <div><span class="metric-value">$15,240</span><span class="metric-unit">MXN</span></div>
+                </div>
+                <div class="metric-icon" style="background:#f0fdf4;"><i data-lucide="dollar-sign" style="color:#059669;width:22px;height:22px;"></i></div>
+            </div>
+            <div class="metric-trend trend-up">↑ 15.3% vs. mes ant.</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-header">
+                <div>
+                    <div class="metric-label">Generación Solar</div>
+                    <div><span class="metric-value">{{.Metrics.SolarGeneration}}</span><span class="metric-unit">kWh</span></div>
+                </div>
+                <div class="metric-icon" style="background:#fffbeb;"><i data-lucide="sun" style="color:#f59e0b;width:22px;height:22px;"></i></div>
+            </div>
+            <div class="metric-trend trend-up">↑ 5.7% vs. ayer</div>
+        </div>
+    </div>
+    {{end}}
+
+    <!-- ── CHART + PANELES ────────────────────────────────────────────────── -->
+    {{if or .CanChart .CanPanels}}
+    <div class="mid-grid section-mb">
+
+        <!-- Gráfico (solo admin) -->
+        {{if .CanChart}}
+        <div class="card">
+            <div class="card-title">Consumo en Tiempo Real</div>
+            <div class="card-sub">Distribución por hora del día</div>
+
+            {{$max := 0}}
+            {{range .Consumption}}{{if gt .Consumption $max}}{{$max = .Consumption}}{{end}}{{end}}
+
+            <div class="chart-wrap">
+                {{range .Consumption}}
+                {{$pct := mul (divf .Consumption $max) 180}}
+                <div class="bar-group">
+                    <div class="bar" style="height:{{printf "%.0f" $pct}}px;" title="{{.Hour}}: {{.Consumption}} kWh"></div>
+                    <span class="bar-label">{{.Hour}}</span>
+                </div>
+                {{end}}
+            </div>
+
+            <div class="chart-stats">
+                <div><div class="stat-label">Promedio</div><div class="stat-value">297 kWh</div></div>
+                <div><div class="stat-label">Pico</div><div class="stat-value">425 kWh</div></div>
+                <div><div class="stat-label">Valle</div><div class="stat-value">155 kWh</div></div>
+            </div>
+        </div>
+        {{end}}
+
+        <!-- Paneles solares (admin y employee) -->
+        {{if .CanPanels}}
+        <div class="card">
+            <div class="card-title">Estado de Paneles Solares</div>
+            <div class="card-sub">Monitoreo en tiempo real</div>
+
+            {{range .Panels}}
+            <div class="panel-item">
+                <div class="panel-top">
+                    <div>
+                        <div class="panel-name">{{.Name}}</div>
+                        <span class="status-badge
+                            {{if eq .Status "active"}}status-active
+                            {{else if eq .Status "warning"}}status-warning
+                            {{else}}status-inactive{{end}}">
+                            {{if eq .Status "active"}}Activo
+                            {{else if eq .Status "warning"}}Advertencia
+                            {{else}}Inactivo{{end}}
+                        </span>
+                    </div>
+                    <div>
+                        <div class="panel-output">{{if eq .Status "inactive"}}0{{else}}{{.Output}}{{end}}</div>
+                        <div class="panel-output-label">kWh</div>
+                    </div>
+                </div>
+                <div class="panel-footer">
+                    <span class="eff-text">Eficiencia: {{if eq .Status "inactive"}}0{{else}}{{.Efficiency}}{{end}}%</span>
+                </div>
+                <div class="efficiency-bar">
+                    <div class="efficiency-fill
+                        {{if eq .Status "inactive"}}eff-low
+                        {{else if ge .Efficiency 90}}eff-high
+                        {{else if ge .Efficiency 80}}eff-mid
+                        {{else}}eff-low{{end}}"
+                        style="width:{{if eq .Status "inactive"}}0{{else}}{{.Efficiency}}{{end}}%">
+                    </div>
+                </div>
+            </div>
+            {{end}}
+
+            <div class="panel-summary">
+                <div><div class="stat-label">Total Generado</div><div class="stat-value">287.3 kWh</div></div>
+                <div><div class="stat-label">Efic. Promedio</div><div class="stat-value">87.7%</div></div>
+            </div>
+        </div>
+        {{end}}
+
+    </div>
+    {{end}}
+
+    <!-- ── ALERTAS (admin y employee) ────────────────────────────────────── -->
+    {{if .CanAlerts}}
+    <div class="card section-mb">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">
+            <div>
+                <div class="card-title">Alertas de Mantenimiento</div>
+                <div class="card-sub" style="margin-bottom:0;">{{len .Alerts}} alertas activas</div>
+            </div>
+            {{if .CanMetrics}}
+            <button style="background:none;border:none;color:#3b82f6;font-size:.85rem;font-weight:600;cursor:pointer;">Ver todas</button>
+            {{end}}
+        </div>
+
+        {{range .Alerts}}
+        <div class="alert-item alert-{{.Type}}">
+            <div class="alert-icon-wrap">
+                {{if eq .Type "critical"}}<i data-lucide="alert-circle" style="color:#dc2626;width:18px;height:18px;"></i>
+                {{else if eq .Type "warning"}}<i data-lucide="alert-triangle" style="color:#d97706;width:18px;height:18px;"></i>
+                {{else}}<i data-lucide="info" style="color:#3b82f6;width:18px;height:18px;"></i>{{end}}
+            </div>
+            <div style="flex:1;">
+                <div style="display:flex;align-items:center;">
+                    <span class="alert-title">{{.Title}}</span>
+                    <span class="alert-tag tag-{{.Type}}">
+                        {{if eq .Type "critical"}}Crítico{{else if eq .Type "warning"}}Advertencia{{else}}Info{{end}}
+                    </span>
+                </div>
+                <div class="alert-desc">{{.Description}}</div>
+                <div class="alert-meta">
+                    <span>📍 {{.Location}}</span>
+                    <span>📅 {{.Date}}</span>
+                </div>
+            </div>
+        </div>
+        {{end}}
+
+        <div class="alert-summary">
+            <div>
+                <div class="stat-label" style="color:#dc2626;">Crítico</div>
+                <div class="stat-value">
+                    {{$c := 0}}{{range .Alerts}}{{if eq .Type "critical"}}{{$c = add $c 1}}{{end}}{{end}}{{$c}}
+                </div>
+            </div>
+            <div>
+                <div class="stat-label" style="color:#d97706;">Advertencia</div>
+                <div class="stat-value">
+                    {{$w := 0}}{{range .Alerts}}{{if eq .Type "warning"}}{{$w = add $w 1}}{{end}}{{end}}{{$w}}
+                </div>
+            </div>
+            <div>
+                <div class="stat-label" style="color:#3b82f6;">Info</div>
+                <div class="stat-value">
+                    {{$i := 0}}{{range .Alerts}}{{if eq .Type "info"}}{{$i = add $i 1}}{{end}}{{end}}{{$i}}
+                </div>
+            </div>
+        </div>
+    </div>
+    {{end}}
+
+</main>
+
+<script>lucide.createIcons();</script>
+</body>
+</html>
+{{end}}

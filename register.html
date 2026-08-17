@@ -1,0 +1,154 @@
+{{define "register.html"}}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Energía Inteligente - Registro</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        .reg-root { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: clamp(1rem,4vw,2rem); background: #020b18; font-family: 'Segoe UI', system-ui, sans-serif; position: relative; overflow: hidden; color: white; }
+        .reg-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+        .orb { position: absolute; border-radius: 50%; filter: blur(80px); opacity: .45; animation: float 8s ease-in-out infinite; }
+        .orb-1 { width: min(55vw,600px); height: min(55vw,600px); background: radial-gradient(circle, #059669 0%, transparent 70%); top: -15%; left: -10%; }
+        .orb-2 { width: min(45vw,500px); height: min(45vw,500px); background: radial-gradient(circle, #0d4f6c 0%, transparent 70%); bottom: -10%; right: -5%; animation-delay: -3s; }
+        .grid-overlay { position: absolute; inset: 0; background-image: linear-gradient(rgba(16,185,129,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(16,185,129,.06) 1px, transparent 1px); background-size: 50px 50px; }
+        @keyframes float { 0%,100% { transform: translate(0,0) scale(1); } 33% { transform: translate(2%,3%) scale(1.04); } 66% { transform: translate(-2%,-2%) scale(.97); } }
+        .reg-card { position: relative; z-index: 1; display: flex; width: 100%; max-width: 880px; border-radius: 24px; overflow: hidden; box-shadow: 0 32px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(16,185,129,.15); }
+        .brand-panel { flex: 0 0 42%; background: linear-gradient(145deg, #064e3b 0%, #022c22 100%); display: flex; align-items: center; justify-content: center; padding: clamp(1.5rem,4vw,3rem); border-right: 1px solid rgba(16,185,129,.2); }
+        .brand-icon-wrap { width: clamp(52px,7vw,72px); height: clamp(52px,7vw,72px); background: linear-gradient(135deg, #10b981, #059669); border-radius: 18px; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem; box-shadow: 0 0 40px rgba(16,185,129,.4); }
+        .brand-title { font-size: clamp(1.4rem,3vw,2rem); font-weight: 800; color: #fff; line-height: 1.15; letter-spacing: -.02em; margin-bottom: .75rem; }
+        .brand-subtitle { font-size: clamp(.72rem,1.3vw,.875rem); color: rgba(167,243,208,.7); line-height: 1.6; max-width: 220px; margin: 0 auto 1.75rem; }
+        .brand-features { display: flex; flex-direction: column; gap: .6rem; align-items: flex-start; margin: 0 auto; width: fit-content; }
+        .feature { display: flex; align-items: center; gap: .5rem; color: rgba(167,243,208,.8); font-size: clamp(.72rem,1.3vw,.82rem); }
+        .form-panel { flex: 1 1 0%; background: rgba(255,255,255,.03); backdrop-filter: blur(20px); display: flex; align-items: center; justify-content: center; padding: clamp(1.5rem,4vw,3rem); }
+        .form-inner { width: 100%; max-width: 340px; }
+        .back-btn { display: flex; align-items: center; gap: .3rem; background: none; border: none; color: rgba(167,243,208,.6); font-size: .8rem; font-weight: 500; cursor: pointer; margin-bottom: 1.5rem; text-decoration: none; transition: color .15s; }
+        .back-btn:hover { color: #10b981; }
+        .form-title { font-size: clamp(1.4rem,3vw,2rem); font-weight: 800; color: #fff; letter-spacing: -.025em; margin-bottom: .3rem; }
+        .form-subtitle { font-size: .875rem; color: rgba(255,255,255,.45); margin-bottom: 1.75rem; }
+        .form-body { display: flex; flex-direction: column; gap: 1rem; }
+        .field { display: flex; flex-direction: column; gap: .4rem; }
+        .field-label { display: flex; align-items: center; gap: .4rem; font-size: .72rem; font-weight: 600; color: rgba(167,243,208,.8); text-transform: uppercase; letter-spacing: .06em; }
+        .field-input { width: 100%; padding: .72rem 1rem; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 12px; color: #fff; font-size: .92rem; outline: none; transition: border-color .2s, background .2s, box-shadow .2s; }
+        .field-input:focus { border-color: rgba(16,185,129,.6); background: rgba(255,255,255,.09); box-shadow: 0 0 0 3px rgba(16,185,129,.12); }
+        .password-wrap { position: relative; display: flex; align-items: center; }
+        .password-input { padding-right: 2.75rem !important; }
+        .eye-btn { position: absolute; right: .75rem; background: none; border: none; padding: 0; color: rgba(255,255,255,.35); cursor: pointer; display: flex; align-items: center; transition: color .15s; }
+        .eye-btn:hover { color: #10b981; }
+        .role-toggle { display: flex; gap: .5rem; }
+        .role-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: .4rem; padding: .65rem .5rem; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 10px; color: rgba(255,255,255,.5); font-size: .82rem; font-weight: 500; cursor: pointer; transition: all .2s; }
+        .role-btn:hover { background: rgba(255,255,255,.09); color: rgba(255,255,255,.75); }
+        .role-active { background: rgba(16,185,129,.15) !important; border-color: rgba(16,185,129,.5) !important; color: #10b981 !important; box-shadow: 0 0 0 1px rgba(16,185,129,.2); }
+        .error-box { background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.3); color: #fca5a5; padding: .7rem 1rem; border-radius: 10px; font-size: .82rem; margin-bottom: 1rem; }
+        .submit-btn { display: flex; align-items: center; justify-content: center; gap: .5rem; width: 100%; padding: .875rem; background: linear-gradient(135deg, #10b981, #059669); border: none; border-radius: 12px; color: #fff; font-size: .95rem; font-weight: 700; cursor: pointer; transition: transform .15s, box-shadow .15s; box-shadow: 0 4px 20px rgba(16,185,129,.35); margin-top: .25rem; text-decoration: none; }
+        .submit-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 30px rgba(16,185,129,.5); }
+        .form-footer { text-align: center; margin-top: 1.25rem; font-size: .85rem; color: rgba(255,255,255,.4); }
+        .footer-link { color: #10b981; font-weight: 600; text-decoration: none; }
+        .footer-link:hover { color: #6ee7b7; }
+        .success-state { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 2rem 1rem; }
+        .success-icon-wrap { width: 72px; height: 72px; background: rgba(16,185,129,.15); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 1.25rem; box-shadow: 0 0 30px rgba(16,185,129,.3); }
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @media (max-width: 640px) { .reg-card { flex-direction: column; } .brand-panel { flex: none; border-right: none; border-bottom: 1px solid rgba(16,185,129,.2); } .brand-subtitle { display: none; } }
+    </style>
+</head>
+<body>
+<div class="reg-root">
+    <div class="reg-bg">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="grid-overlay"></div>
+    </div>
+
+    <div class="reg-card fade-in">
+        <div class="brand-panel">
+            <div style="text-align:center;">
+                <div class="brand-icon-wrap"><i data-lucide="zap" style="color:white;width:32px;height:32px;"></i></div>
+                <h2 class="brand-title">Energía<br>Inteligente</h2>
+                <p class="brand-subtitle">Únete al sistema de gestión energética de próxima generación</p>
+                <div class="brand-features">
+                    <div class="feature"><i data-lucide="check-circle-2" style="width:14px;height:14px;"></i><span>Monitoreo en tiempo real</span></div>
+                    <div class="feature"><i data-lucide="check-circle-2" style="width:14px;height:14px;"></i><span>Alertas inteligentes</span></div>
+                    <div class="feature"><i data-lucide="check-circle-2" style="width:14px;height:14px;"></i><span>Reportes automatizados</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-panel">
+            <div class="form-inner">
+                {{if .Success}}
+                <div class="success-state fade-in">
+                    <div class="success-icon-wrap">
+                        <i data-lucide="check-circle-2" style="color:#10b981;width:40px;height:40px;"></i>
+                    </div>
+                    <h2 style="font-size:1.5rem;font-weight:800;color:#fff;margin-bottom:.5rem;">¡Cuenta creada!</h2>
+                    <p style="font-size:.875rem;color:rgba(255,255,255,.45);margin-bottom:2rem;">{{.Success}}</p>
+                    <a href="/" class="submit-btn">Ir al Inicio de Sesión</a>
+                </div>
+                {{else}}
+                <a href="/" class="back-btn"><i data-lucide="chevron-left" style="width:15px;height:15px;"></i> Volver al inicio</a>
+                <h1 class="form-title">Crear cuenta</h1>
+                <p class="form-subtitle">Completa los datos para registrarte</p>
+
+                {{if .Error}}<div class="error-box">{{.Error}}</div>{{end}}
+
+                <form action="/auth/register" method="POST" class="form-body">
+                    <div class="field">
+                        <label class="field-label"><i data-lucide="user" style="width:13px;height:13px;"></i> Nombre Completo</label>
+                        <input type="text" name="fullName" required class="field-input" placeholder="Juan Pérez">
+                    </div>
+                    <div class="field">
+                        <label class="field-label"><i data-lucide="mail" style="width:13px;height:13px;"></i> Correo Electrónico</label>
+                        <input type="email" name="email" required class="field-input" placeholder="tu@email.com">
+                    </div>
+                    <div class="field">
+                        <label class="field-label"><i data-lucide="lock" style="width:13px;height:13px;"></i> Contraseña</label>
+                        <div class="password-wrap">
+                            <input type="password" id="passwordInput" name="password" required class="field-input password-input" placeholder="••••••••">
+                            <button type="button" class="eye-btn" onclick="togglePassword()">
+                                <i id="eyeIcon" data-lucide="eye" style="width:16px;height:16px;"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label class="field-label"><i data-lucide="shield" style="width:13px;height:13px;"></i> Tipo de Cuenta</label>
+                        <input type="hidden" id="roleInput" name="role" value="employee">
+                        <div class="role-toggle">
+                            <button type="button" id="btnEmployee" class="role-btn role-active" onclick="setRole('employee')">
+                                <i data-lucide="user-check" style="width:15px;height:15px;"></i> Empleado
+                            </button>
+                            <button type="button" id="btnAdmin" class="role-btn" onclick="setRole('admin')">
+                                <i data-lucide="shield" style="width:15px;height:15px;"></i> Administrador
+                            </button>
+                        </div>
+                    </div>
+                    <button type="submit" class="submit-btn">
+                        <i data-lucide="user-plus" style="width:18px;height:18px;"></i> Crear cuenta
+                    </button>
+                </form>
+                <p class="form-footer">¿Ya tienes cuenta? <a href="/" class="footer-link">Inicia sesión</a></p>
+                {{end}}
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    lucide.createIcons();
+    function togglePassword() {
+        const input = document.getElementById('passwordInput');
+        const icon = document.getElementById('eyeIcon');
+        input.type = input.type === 'password' ? 'text' : 'password';
+        icon.setAttribute('data-lucide', input.type === 'password' ? 'eye' : 'eye-off');
+        lucide.createIcons();
+    }
+    function setRole(role) {
+        document.getElementById('roleInput').value = role;
+        document.getElementById('btnEmployee').classList.toggle('role-active', role === 'employee');
+        document.getElementById('btnAdmin').classList.toggle('role-active', role === 'admin');
+    }
+</script>
+</body>
+</html>
+{{end}}

@@ -1,0 +1,33 @@
+{
+  "users": {
+    "b56097b4d59ab64bb4485d0081a84a44": {
+      "ID": "b56097b4d59ab64bb4485d0081a84a44",
+      "FullName": "uf",
+      "Email": "luisne035@gmail.com",
+      "PasswordHash": "1cd38de695a026f568a15ad320517759b50fe6c03ec07fd3c314f83d6bb895a6",
+      "RoleID": "admin",
+      "CreatedAt": "2026-05-16T11:22:39.5128797-04:00"
+    },
+    "bf2c3d4672035d849058a13d16b30022": {
+      "ID": "bf2c3d4672035d849058a13d16b30022",
+      "FullName": "a",
+      "Email": "nca26350@gmail.com",
+      "PasswordHash": "1cd38de695a026f568a15ad320517759b50fe6c03ec07fd3c314f83d6bb895a6",
+      "RoleID": "employee",
+      "CreatedAt": "2026-05-16T11:47:02.7048081-04:00"
+    },
+    "f1a3dd193dd1c94960aa190038736535": {
+      "ID": "f1a3dd193dd1c94960aa190038736535",
+      "FullName": "Administrador",
+      "Email": "admin@energia.com",
+      "PasswordHash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+      "RoleID": "admin",
+      "CreatedAt": "2026-05-16T11:20:29.9501816-04:00"
+    }
+  },
+  "by_email": {
+    "admin@energia.com": "f1a3dd193dd1c94960aa190038736535",
+    "luisne035@gmail.com": "b56097b4d59ab64bb4485d0081a84a44",
+    "nca26350@gmail.com": "bf2c3d4672035d849058a13d16b30022"
+  }
+}
